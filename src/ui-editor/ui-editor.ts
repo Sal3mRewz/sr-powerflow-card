@@ -15,6 +15,10 @@ import { inverterSchema } from "@flixlix-cards/shared/ui-editor/schema/inverter"
 import { secondFeedSchema } from "@flixlix-cards/shared/ui-editor/schema/second-feed";
 import { solarSchema } from "@flixlix-cards/shared/ui-editor/schema/solar";
 import { loadHaForm } from "@flixlix-cards/shared/ui-editor/utils/load-ha-form";
+import {
+  consumptionToList,
+  consumptionToString,
+} from "@flixlix-cards/shared/ui-editor/utils/multi-entity-field";
 import { defaultValues } from "@flixlix-cards/shared/utils/get-default-config";
 import { fireEvent, type HomeAssistant, type LovelaceCardEditor } from "custom-card-helpers";
 import { LitElement, css, html, nothing } from "lit";
@@ -275,7 +279,12 @@ export class PowerFlowCardPlusEditor extends LitElement implements LovelaceCardE
               this._config.display_zero_lines?.mode ?? defaultValues.displayZeroLines.mode
             )
           : CONFIG_PAGES.find((page) => page.page === currentPage)?.schema;
-      const dataForForm = currentPage === "advanced" ? data : data.entities[currentPage];
+      const dataForForm =
+        currentPage === "advanced"
+          ? data
+          : currentPage === "grid"
+            ? consumptionToList(data.entities.grid)
+            : data.entities[currentPage];
       return html`
         ${this._renderLegacyFieldsAlert()}${this._renderLegacyIndividualFieldsAlert()}
         <sr-subpage-header @go-back=${this._goBack} page=${this._currentConfigPage}>
@@ -346,7 +355,8 @@ export class PowerFlowCardPlusEditor extends LitElement implements LovelaceCardE
         ...this._config,
         entities: {
           ...this._config.entities,
-          [this._currentConfigPage]: config,
+          [this._currentConfigPage]:
+            this._currentConfigPage === "grid" ? consumptionToString(config) : config,
         },
       };
     }

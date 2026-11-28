@@ -201,6 +201,8 @@ describe("card", () => {
     const devices = root.querySelectorAll(".row.second-feed-devices .second-feed-device .label");
     expect([...devices].map((d) => d.textContent)).toEqual(["Workshop", "Garage"]);
     expect(root.querySelector(".card-content.has-second-feed-devices")).not.toBeNull();
+    // Lifts the grid's label above the second feed's line so the line doesn't cross its text.
+    expect(root.querySelector(".card-content.has-second-feed")).not.toBeNull();
   });
 
   test("draws no second feed when it is not configured", async () => {
@@ -209,6 +211,23 @@ describe("card", () => {
     });
     expect(root.querySelector(".second-feed")).toBeNull();
     expect(root.querySelector(".second-feed-devices")).toBeNull();
+    expect(root.querySelector(".card-content.has-second-feed")).toBeNull();
+  });
+
+  test("shows two inbound grid entities as one combined number", async () => {
+    const root = await mount(
+      {
+        grid: {
+          entity: { consumption: "sensor.import_a|sensor.import_b", production: "sensor.export" },
+        },
+      } as PowerFlowCardPlusConfig["entities"],
+      {
+        "sensor.import_a": { state: "400", unit: "W" },
+        "sensor.import_b": { state: "0.35", unit: "kW" },
+        "sensor.export": { state: "0", unit: "W" },
+      }
+    );
+    expect(root.querySelector(".grid .consumption")!.textContent).toContain("750");
   });
 });
 

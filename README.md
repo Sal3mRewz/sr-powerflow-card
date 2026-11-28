@@ -9,7 +9,7 @@ This is a card edited mostly with various AI tools, I love the flixlix power flo
 
 
 
-Current version: **0.7.0**
+Current version: **0.7.1**
 
 ## How it differs from upstream
 
@@ -67,6 +67,23 @@ entities:
     entity: sensor.battery_power
     state_of_charge: sensor.battery_soc
 ```
+
+### Combined grid entities
+
+To show two or more inbound (consumption) sensors as one number on the grid, join them with `|`.
+They are added together, each converted by its own unit, so a W sensor and a kW sensor can be
+mixed. If one is unavailable, the others are still counted.
+
+```yaml
+entities:
+  grid:
+    entity:
+      consumption: sensor.grid_import_1|sensor.grid_import_2
+      production: sensor.grid_export
+```
+
+In the visual editor, open **Grid → Separated** and pick several entities under
+**Consumption Entities**. The editor saves them in the same `|` form.
 
 ### Second feed
 

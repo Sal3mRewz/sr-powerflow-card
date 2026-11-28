@@ -388,6 +388,13 @@ export const styles = css`
     background: var(--ha-card-background, var(--card-background-color, #fff));
     padding: 0 4px;
   }
+  /* The second feed's line runs up to the grid circle, so the grid's label sits above it. */
+  .card-content.has-second-feed .circle-container.grid .label {
+    position: relative;
+    z-index: 1;
+    background: var(--ha-card-background, var(--card-background-color, #fff));
+    padding: 0 4px;
+  }
   .card-content.has-second-feed-devices {
     --second-feed-devices-height: 130px;
   }

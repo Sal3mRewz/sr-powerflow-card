@@ -53,7 +53,7 @@ const powerOutageGridSchema = [
 
 export const gridSchema = [
   getEntityCombinedSelectionSchema(),
-  getEntitySeparatedSelectionSchema(),
+  getEntitySeparatedSelectionSchema({ multipleConsumption: true }),
   mainSchema,
   customColorsSchema,
   {

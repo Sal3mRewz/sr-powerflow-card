@@ -13,7 +13,12 @@ export function getEntityCombinedSelectionSchema() {
   } as const;
 }
 
-export function getEntitySeparatedSelectionSchema() {
+/**
+ * The separate consumption and production entity pickers. With `multipleConsumption`, the
+ * consumption picker takes several entities, which the card adds together (see
+ * `utils/multi-entity-field.ts` for how they are stored).
+ */
+export function getEntitySeparatedSelectionSchema({ multipleConsumption = false } = {}) {
   return {
     type: "expandable",
     title: localize("editor.separated"),
@@ -21,8 +26,8 @@ export function getEntitySeparatedSelectionSchema() {
     schema: [
       {
         name: "consumption",
-        label: "Consumption Entity",
-        selector: { entity: {} },
+        label: multipleConsumption ? "Consumption Entities (added together)" : "Consumption Entity",
+        selector: { entity: multipleConsumption ? { multiple: true } : {} },
       },
       {
         name: "production",

@@ -422,7 +422,9 @@ export class PowerFlowCardPlus extends LitElement {
         <div
           class="card-content ${this._config.full_size ? "full-size" : ""} ${this._config.no_labels
             ? "no-labels"
-            : ""} ${secondFeedDevices.length ? "has-second-feed-devices" : ""}"
+            : ""} ${secondFeed.has && grid.has ? "has-second-feed" : ""} ${secondFeedDevices.length
+            ? "has-second-feed-devices"
+            : ""}"
           id="power-flow-card-plus"
           style=${this._config.style_card_content ? this._config.style_card_content : ""}
         >
