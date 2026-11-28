@@ -11,6 +11,7 @@ import { batterySchema } from "@flixlix-cards/shared/ui-editor/schema/battery";
 import { nonFossilSchema } from "@flixlix-cards/shared/ui-editor/schema/fossil-fuel-percentage";
 import { gridSchema } from "@flixlix-cards/shared/ui-editor/schema/grid";
 import { homeSchema } from "@flixlix-cards/shared/ui-editor/schema/home";
+import { inverterSchema } from "@flixlix-cards/shared/ui-editor/schema/inverter";
 import { secondFeedSchema } from "@flixlix-cards/shared/ui-editor/schema/second-feed";
 import { solarSchema } from "@flixlix-cards/shared/ui-editor/schema/solar";
 import { loadHaForm } from "@flixlix-cards/shared/ui-editor/utils/load-ha-form";
@@ -45,6 +46,11 @@ const CONFIG_PAGES: {
     page: "fossil_fuel_percentage",
     icon: "mdi:leaf",
     schema: nonFossilSchema,
+  },
+  {
+    page: "inverter",
+    icon: "mdi:sine-wave",
+    schema: inverterSchema,
   },
   {
     page: "home",

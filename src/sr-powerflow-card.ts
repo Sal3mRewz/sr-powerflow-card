@@ -2,6 +2,7 @@ import { batteryElement } from "@flixlix-cards/shared/components/battery";
 import { flowElement } from "@flixlix-cards/shared/components/flows/index";
 import { gridElement } from "@flixlix-cards/shared/components/grid";
 import { homeElement } from "@flixlix-cards/shared/components/home";
+import { inverterElement } from "@flixlix-cards/shared/components/inverter";
 import { individualLeftBottomElement } from "@flixlix-cards/shared/components/individual-left-bottom-element";
 import { individualLeftTopElement } from "@flixlix-cards/shared/components/individual-left-top-element";
 import { individualRightBottomElement } from "@flixlix-cards/shared/components/individual-right-bottom-element";
@@ -32,6 +33,10 @@ import {
   getGridSecondaryState,
 } from "@flixlix-cards/shared/states/raw/grid";
 import { getHomeSecondaryState } from "@flixlix-cards/shared/states/raw/home";
+import {
+  getInverterObject,
+  type InverterObject,
+} from "@flixlix-cards/shared/states/raw/inverter";
 import {
   getIndividualObject,
   type IndividualObject,
@@ -145,6 +150,8 @@ export class PowerFlowCardPlus extends LitElement {
         secondFeed: SecondFeedObject;
         secondFeedDevices: IndividualObject[];
         secondFeedColumns: number;
+        inverter: InverterObject;
+        totalHomeConsumption: number;
       }
     | undefined;
 
@@ -393,6 +400,8 @@ export class PowerFlowCardPlus extends LitElement {
       secondFeed,
       secondFeedDevices,
       secondFeedColumns,
+      inverter,
+      totalHomeConsumption,
     } = data;
     const getIndividualDisplayState = (field?: IndividualObject) => {
       if (!field) return "";
@@ -458,7 +467,7 @@ export class PowerFlowCardPlus extends LitElement {
                   : nothing}
               </div>`
             : nothing}
-          <div class="row">
+          <div class="row ${inverter.has ? "has-inverter" : ""}">
             ${grid.has
               ? gridElement(this, this._config, {
                   entities,
@@ -466,7 +475,19 @@ export class PowerFlowCardPlus extends LitElement {
                   templatesObj,
                 })
               : spacer}
-            ${spacer}
+            ${inverter.has
+              ? inverterElement(this, this._config, {
+                  inverter,
+                  grid,
+                  solar,
+                  battery,
+                  homePower: totalHomeConsumption,
+                  hasHome: !entities.home?.hide,
+                  hasSolar: solar.has,
+                  columns: checkHasRightIndividual(individualObjs) ? 4 : 3,
+                  newDur,
+                })
+              : spacer}
             ${!entities.home?.hide
               ? homeElement(this, this._config, {
                   CIRCLE_CIRCUMFERENCE,
@@ -512,14 +533,16 @@ export class PowerFlowCardPlus extends LitElement {
                   : nothing}
               </div>`
             : spacer}
-          ${flowElement(this._config, {
-            battery,
-            grid,
-            individual: individualObjs,
-            hasSecondFeed: secondFeed.has,
-            newDur,
-            solar,
-          })}
+          ${inverter.has
+            ? nothing
+            : flowElement(this._config, {
+                battery,
+                grid,
+                individual: individualObjs,
+                hasSecondFeed: secondFeed.has,
+                newDur,
+                solar,
+              })}
           ${secondFeedDevicesElement(this, this._config, {
             secondFeed,
             devices: secondFeedDevices,
@@ -756,6 +779,7 @@ export class PowerFlowCardPlus extends LitElement {
         })
       ) || [];
     const secondFeed = getSecondFeedObject(this.hass, this._config);
+    const inverter = getInverterObject(this.hass, this._config);
     const nonFossil = {
       entity: entities.fossil_fuel_percentage?.entity,
       name: computeFieldName(
@@ -958,6 +982,20 @@ export class PowerFlowCardPlus extends LitElement {
       nonFossil: computeFlowRate(this._config, nonFossil.state.power ?? 0, totalLines),
       secondFeed: computeFlowRate(this._config, secondFeed.state, totalLines),
     };
+    if (inverter.has) {
+      newDur.inverterGrid = computeFlowRate(
+        this._config,
+        Math.max(grid.state.fromGrid ?? 0, grid.state.toGrid ?? 0),
+        totalLines
+      );
+      newDur.inverterSolar = computeFlowRate(this._config, solar.state.total ?? 0, totalLines);
+      newDur.inverterBattery = computeFlowRate(
+        this._config,
+        Math.max(battery.state.fromBattery ?? 0, battery.state.toBattery ?? 0),
+        totalLines
+      );
+      newDur.inverterHome = computeFlowRate(this._config, totalHomeConsumption, totalLines);
+    }
     // The second feed's devices share one row: 4 columns when the card is wide enough, else 3.
     const secondFeedColumns =
       this._config.allow_layout_break || this._width >= this.wideEnoughForFourIndividuals ? 4 : 3;
@@ -1112,6 +1150,8 @@ export class PowerFlowCardPlus extends LitElement {
       secondFeed,
       secondFeedDevices,
       secondFeedColumns,
+      inverter,
+      totalHomeConsumption,
     };
   }
 

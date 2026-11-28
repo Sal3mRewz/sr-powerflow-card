@@ -140,6 +140,21 @@ export interface SecondFeed extends Omit<BaseConfigEntity, "entity" | "color"> {
   inverted_animation?: boolean;
 }
 
+/**
+ * An inverter drawn between the grid and the home. Solar, battery, grid and home all connect
+ * through it; the second feed stays connected to the grid.
+ */
+export interface Inverter extends Omit<BaseConfigEntity, "entity" | "color"> {
+  /** Optional power entity shown inside the inverter. */
+  entity?: string;
+  color?: string | number[];
+  color_icon?: boolean;
+  color_value?: boolean;
+  decimals?: number;
+  /** Hide the inverter without removing its settings. */
+  hide?: boolean;
+}
+
 export type ConfigEntities = {
   battery?: Battery;
   grid?: Grid;
@@ -148,6 +163,7 @@ export type ConfigEntities = {
   fossil_fuel_percentage?: FossilFuelPercentage;
   individual?: IndividualField;
   second_feed?: SecondFeed;
+  inverter?: Inverter;
   individual1?: IndividualField;
   individual2?: IndividualField;
 };
@@ -159,4 +175,5 @@ export type ConfigEntity =
   | Home
   | FossilFuelPercentage
   | SecondFeed
+  | Inverter
   | IndividualDeviceType;

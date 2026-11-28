@@ -53,6 +53,7 @@ export const cardConfigStruct = assign(
       solar: optional(any()),
       home: optional(any()),
       second_feed: optional(any()),
+      inverter: optional(any()),
       fossil_fuel_percentage: optional(any()),
       individual: optional(any()),
       individual1: optional(any()),

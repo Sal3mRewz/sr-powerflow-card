@@ -9,12 +9,13 @@ This is a card edited mostly with various AI tools, I love the flixlix power flo
 
 
 
-Current version: **0.6.0**
+Current version: **0.7.0**
 
 ## How it differs from upstream
 
 - Supports a **second feed** from the grid.
 - Supports **combined grid entities**.
+- Optional **inverter** between the grid and the rest of the card.
 - Installs **alongside** the original card (see below).
 
 The card and its editor elements are registered under their own names, so it can be
@@ -88,6 +89,35 @@ entities:
         name: Workshop
 ```
 
+### Inverter
+
+An inverter in the middle of the card, between the grid and the home. With it, the grid, solar,
+battery and home each connect straight to the inverter instead of to each other. The second feed
+stays connected to the grid, so anything on it (an EV charger, say) is shown as bypassing the
+inverter.
+
+It appears whenever `inverter` is set. Every option is optional, so `inverter: {}` is enough.
+
+```yaml
+entities:
+  inverter:
+    entity: sensor.inverter_power  # optional, shown inside the inverter
+    name: Inverter                 # optional, default "Inverter"
+    icon: mdi:sine-wave            # optional
+    color: "#9e9e9e"               # optional, the inverter and its line to the home
+    shape: circle                  # optional, see Shapes
+    hide: false                    # optional, hide it without removing the settings
+```
+
+The lines through the inverter show:
+
+| Line | Power | Direction |
+| --- | --- | --- |
+| Grid ↔ inverter | import or export, whichever is larger | towards the inverter when importing |
+| Solar → inverter | total solar | towards the inverter |
+| Battery ↔ inverter | discharge or charge, whichever is larger | towards the inverter when discharging |
+| Inverter → home | home consumption | towards the home |
+
 ### Shapes
 
 Any entity can be drawn as a shape instead of a circle. Add `shape` to the entities you want
@@ -153,6 +183,8 @@ What this fork changes from upstream v0.3.7:
 - Combined entities (`sensor.a|sensor.b`) are summed with each entity's own unit, and count
   as available while any of them is: `src/shared/states/utils/`.
 - Element names use `sr-` so the card installs alongside the original.
+- Inverter: `src/shared/states/raw/inverter.ts` and `src/shared/components/inverter.ts`, which
+  draws the inverter and its four lines in place of the upstream flows.
 - Optional shapes (`shape:`): `src/shared/const/shapes.ts`, used by every entity's element in
   `src/shared/components/`.
 

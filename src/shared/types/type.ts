@@ -139,6 +139,11 @@ export type NewDur = {
   nonFossil: number;
   secondFeed?: number;
   secondFeedDevices?: number[];
+  /** Flows through the inverter, when there is one. */
+  inverterGrid?: number;
+  inverterSolar?: number;
+  inverterBattery?: number;
+  inverterHome?: number;
 };
 
 export type GridObject = {

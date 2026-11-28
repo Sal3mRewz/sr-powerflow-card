@@ -425,6 +425,81 @@ export const styles = css`
   span.second-feed-device {
     color: var(--text-second-feed-device-color, var(--primary-text-color));
   }
+  /*
+   * Inverter: sits in the middle column between the grid and the home. Its row is a size
+   * container so the side lines can span the gap to their neighbours:
+   * gap = (row width - columns * circle) / (columns - 1). The rows above and below leave a
+   * 30px gap between the inverter and the solar and battery circles.
+   */
+  .row.has-inverter {
+    container-type: inline-size;
+  }
+  .circle-container.inverter {
+    position: relative;
+    --inverter-color: var(--secondary-text-color, #727272);
+    --inverter-gap: calc(
+      (100cqw - var(--inverter-columns, 3) * var(--size-circle-entity)) /
+        (var(--inverter-columns, 3) - 1)
+    );
+  }
+  .inverter .circle {
+    border-color: var(--inverter-color);
+  }
+  #inverter-icon {
+    color: var(--icon-inverter-color, var(--inverter-color));
+  }
+  span.inverter {
+    color: var(--text-inverter-color, var(--primary-text-color));
+  }
+  .circle-container.inverter .label {
+    position: relative;
+    z-index: 1;
+    background: var(--ha-card-background, var(--card-background-color, #fff));
+    padding: 0 4px;
+  }
+  svg.inverter-flow {
+    position: absolute;
+    overflow: visible;
+    pointer-events: none;
+  }
+  svg.inverter-flow.left,
+  svg.inverter-flow.right {
+    top: calc(var(--size-circle-entity) / 2 - 5px);
+    width: var(--inverter-gap);
+    height: 10px;
+  }
+  svg.inverter-flow.left {
+    right: 100%;
+  }
+  svg.inverter-flow.right {
+    left: 100%;
+  }
+  svg.inverter-flow.top,
+  svg.inverter-flow.bottom {
+    left: calc(50% - 5px);
+    width: 10px;
+    height: 30px;
+  }
+  svg.inverter-flow.top {
+    bottom: 100%;
+  }
+  svg.inverter-flow.bottom {
+    top: var(--size-circle-entity);
+  }
+  svg.inverter-flow line {
+    stroke: var(--inverter-flow-color);
+  }
+  svg.inverter-flow circle {
+    stroke: var(--inverter-flow-color);
+    stroke-width: 4;
+    fill: var(--inverter-flow-color);
+  }
+  svg.inverter-flow line.transparency {
+    opacity: calc(calc(100 - var(--transparency)) / 100);
+  }
+  svg.inverter-flow line.grey {
+    stroke: var(--greyed-out--line-color) !important;
+  }
   .right-individual-flow-container {
     position: absolute;
     right: calc(var(--size-circle-entity) - 27% * 1.1 + 6px);

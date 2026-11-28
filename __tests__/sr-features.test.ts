@@ -4,12 +4,14 @@ import { describe, expect, test, vi } from "vitest";
 
 import { CIRCLE_CIRCUMFERENCE } from "@flixlix-cards/shared/const/circle";
 import { getShape, SHAPES, shapeClass, shapeStyles } from "@flixlix-cards/shared/const/shapes";
+import { getInverterObject } from "@flixlix-cards/shared/states/raw/inverter";
 import { getSecondFeedObject } from "@flixlix-cards/shared/states/raw/second-feed";
 import { isAboveTolerance } from "@flixlix-cards/shared/states/tolerance/base";
 import { isEntityAvailable } from "@flixlix-cards/shared/states/utils/existence-entity";
 import { getEntityStateWatts } from "@flixlix-cards/shared/states/utils/get-entity-state-watts";
 import { type PowerFlowCardPlusConfig } from "@flixlix-cards/shared/types";
 import { getBaseMainConfigSchema } from "@flixlix-cards/shared/ui-editor/schema/_schema-base";
+import { inverterSchema } from "@flixlix-cards/shared/ui-editor/schema/inverter";
 import { secondFeedSchema } from "@flixlix-cards/shared/ui-editor/schema/second-feed";
 import { type HomeAssistant } from "custom-card-helpers";
 import { PowerFlowCardPlus } from "../src/sr-powerflow-card";
@@ -299,5 +301,81 @@ describe("shapes", () => {
     });
     expect(root.querySelector(".home-circle-sections circle")).not.toBeNull();
     expect(root.querySelector(".home-circle-sections path")).toBeNull();
+  });
+});
+
+describe("inverter", () => {
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      disconnect() {}
+    }
+  );
+
+  const mount = async (entities: PowerFlowCardPlusConfig["entities"], states: States) => {
+    const card = document.createElement("sr-powerflow-card") as PowerFlowCardPlus;
+    card.setConfig(makeConfig(entities));
+    card.hass = makeHass(states);
+    document.body.appendChild(card);
+    await card.updateComplete;
+    return card.shadowRoot!;
+  };
+
+  const states: States = {
+    "sensor.grid": { state: "800", unit: "W" },
+    "sensor.solar": { state: "1200", unit: "W" },
+    "sensor.battery": { state: "-300", unit: "W" },
+    "sensor.feed": { state: "400", unit: "W" },
+    "sensor.inverter": { state: "900", unit: "W" },
+  };
+  const entities = (inverter?: object) =>
+    ({
+      grid: { entity: "sensor.grid" },
+      solar: { entity: "sensor.solar" },
+      battery: { entity: "sensor.battery" },
+      second_feed: { entity: "sensor.feed", name: "Car" },
+      ...(inverter ? { inverter } : {}),
+    }) as PowerFlowCardPlusConfig["entities"];
+
+  test("is not shown unless configured, and hide turns it off", () => {
+    const hass = makeHass(states);
+    expect(getInverterObject(hass, makeConfig(entities())).has).toBe(false);
+    expect(getInverterObject(hass, makeConfig(entities({}))).has).toBe(true);
+    expect(getInverterObject(hass, makeConfig(entities({ hide: true }))).has).toBe(false);
+  });
+
+  test("sits between the grid and the home and replaces the direct flows", async () => {
+    const root = await mount(entities({ entity: "sensor.inverter" }), states);
+    const middle = root.querySelector(".row.has-inverter")!;
+    expect(middle).not.toBeNull();
+    const columns = [...middle.children].map((c) => c.classList[1] ?? c.className);
+    expect(columns).toEqual(["grid", "inverter", "home"]);
+
+    const inverter = middle.querySelector(".circle-container.inverter")!;
+    expect(inverter.querySelector(".label")!.textContent).toBe("Inverter");
+    expect(inverter.querySelector("span.inverter")!.textContent).toContain("900");
+    const sides = [...inverter.querySelectorAll("svg.inverter-flow")].map((s) => s.classList[1]);
+    expect(sides).toEqual(["left", "right", "top", "bottom"]);
+
+    // The upstream grid/solar/battery/home flows are not drawn when the inverter is there.
+    expect(root.querySelector(".lines")).toBeNull();
+  });
+
+  test("leaves the second feed connected to the grid", async () => {
+    const root = await mount(entities({}), states);
+    const feed = root.querySelector(".circle-container.second-feed")!;
+    expect(feed.querySelector("path#second-feed")).not.toBeNull();
+    expect(feed.querySelector(".label")!.textContent).toBe("Car");
+  });
+
+  test("keeps the normal layout without an inverter", async () => {
+    const root = await mount(entities(), states);
+    expect(root.querySelector(".inverter")).toBeNull();
+    expect(root.querySelector(".lines")).not.toBeNull();
+  });
+
+  test("has an editor page", () => {
+    expect(inverterSchema.length).toBeGreaterThan(0);
   });
 });
